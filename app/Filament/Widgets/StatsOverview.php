@@ -12,13 +12,18 @@ class StatsOverview extends BaseWidget
     protected function getStats(): array
     {
         return [
-            Stat::make('Barang Hilang Aktif', Item::where('tipe', 'hilang')->where('status', 'hilang')->count())
-                ->description('Menunggu ditemukan')
+            Stat::make('Laporan Menunggu Moderasi', Item::where('status_moderasi', 'menunggu')->count())
+                ->description('Perlu verifikasi admin')
+                ->descriptionIcon('heroicon-m-shield-exclamation')
+                ->color('warning'),
+
+            Stat::make('Barang Hilang Aktif', Item::tampil()->where('tipe', 'hilang')->where('status', 'hilang')->count())
+                ->description('Tayang & menunggu ditemukan')
                 ->descriptionIcon('heroicon-m-magnifying-glass')
                 ->color('danger'),
 
-            Stat::make('Barang Temuan Terbuka', Item::where('tipe', 'temuan')->where('status', 'ditemukan')->count())
-                ->description('Siap diklaim pemilik')
+            Stat::make('Barang Temuan Terbuka', Item::tampil()->where('tipe', 'temuan')->where('status', 'ditemukan')->count())
+                ->description('Tayang & siap diklaim pemilik')
                 ->descriptionIcon('heroicon-m-inbox-arrow-down')
                 ->color('info'),
 

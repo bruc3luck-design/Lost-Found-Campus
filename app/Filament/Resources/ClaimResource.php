@@ -112,13 +112,37 @@ class ClaimResource extends Resource
                     ->modalDescription('Menyetujui klaim ini akan mengubah status barang menjadi "diklaim" dan otomatis menolak semua klaim lain yang masih menunggu.')
                     ->action(function (Claim $record) {
                         DB::transaction(function () use ($record) {
-                            $record->update(['status' => 'disetujui']);
-                            Claim::where('item_id', $record->item_id)
+                            $record->update([
+                                'status'  => 'disetujui',
+                                'catatan' => $record->catatan ?: 'Klaim disetujui oleh administrator.',
+                            ]);
+
+                            $otherClaims = Claim::where('item_id', $record->item_id)
                                 ->where('id', '!=', $record->id)
                                 ->where('status', 'menunggu')
-                                ->update(['status' => 'ditolak']);
-                            $record->item->update(['status' => 'diklaim']);
+                                ->get();
+
+                            foreach ($otherClaims as $otherClaim) {
+                                $otherClaim->update([
+                                    'status'  => 'ditolak',
+                                    'catatan' => 'Laporan telah diklaim dan disetujui untuk pihak lain.',
+                                ]);
+
+                                if ($otherClaim->claimer) {
+                                    $otherClaim->claimer->notify(
+                                        new \App\Notifications\ClaimRejectedNotification($otherClaim, 'Laporan telah diklaim dan disetujui untuk pihak lain.')
+                                    );
+                                }
+                            }
+
+                            if ($record->item) {
+                                $record->item->update(['status' => 'diklaim']);
+                            }
                         });
+
+                        if ($record->claimer) {
+                            $record->claimer->notify(new \App\Notifications\ClaimApprovedNotification($record));
+                        }
 
                         Notification::make()
                             ->title('Klaim berhasil disetujui')
@@ -137,10 +161,18 @@ class ClaimResource extends Resource
                             ->placeholder('Opsional: masukkan alasan bukti belum memadai'),
                     ])
                     ->action(function (Claim $record, array $data) {
+                        $catatan = filled($data['catatan'] ?? null)
+                            ? $data['catatan']
+                            : 'Bukti yang dilampirkan belum sesuai.';
+
                         $record->update([
-                            'status' => 'ditolak',
-                            'catatan' => $data['catatan'] ?? null,
+                            'status'  => 'ditolak',
+                            'catatan' => $catatan,
                         ]);
+
+                        if ($record->claimer) {
+                            $record->claimer->notify(new \App\Notifications\ClaimRejectedNotification($record, $catatan));
+                        }
 
                         Notification::make()
                             ->title('Klaim ditolak')

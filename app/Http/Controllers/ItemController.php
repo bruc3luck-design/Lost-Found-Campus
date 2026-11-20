@@ -25,7 +25,7 @@ class ItemController extends Controller
             $tipeAktif = 'hilang';
         }
 
-        // Query scope berantai dengan eager loading
+        // Query scope berantai dengan eager loading (prioritaskan status terbuka di urutan atas)
         $items = Item::query()
             ->tampil()
             ->tipe($tipeAktif)
@@ -34,14 +34,15 @@ class ItemController extends Controller
             ->lokasi($request->filled('lokasi') ? (int) $request->input('lokasi') : null)
             ->antara($request->input('dari'), $request->input('sampai'))
             ->with(['category', 'location', 'pickupPoint', 'user'])
+            ->orderByRaw("CASE WHEN status IN ('hilang', 'ditemukan') THEN 0 ELSE 1 END")
             ->latest('tanggal')
             ->latest('id')
             ->paginate(12)
             ->withQueryString();
 
-        // Hitung total laporan terbuka untuk badge tab
-        $countHilang = Item::tampil()->tipe('hilang')->where('status', 'hilang')->count();
-        $countTemuan = Item::tampil()->tipe('temuan')->where('status', 'ditemukan')->count();
+        // Hitung total laporan tayang untuk badge tab agar konsisten dengan daftar kartu
+        $countHilang = Item::tampil()->tipe('hilang')->count();
+        $countTemuan = Item::tampil()->tipe('temuan')->count();
 
         $categories = Category::orderBy('nama')->get();
         $locations  = Location::orderBy('nama')->get();
@@ -130,7 +131,7 @@ class ItemController extends Controller
     {
         $items = auth()->user()
             ->items()
-            ->with(['category', 'location', 'pickupPoint'])
+            ->with(['category', 'location', 'pickupPoint', 'approvedClaim.claimer'])
             ->withCount('claims')
             ->latest()
             ->paginate(10);
@@ -141,9 +142,15 @@ class ItemController extends Controller
     /**
      * Tampilkan formulir edit laporan.
      */
-    public function edit(Item $item): View
+    public function edit(Item $item): View|RedirectResponse
     {
         Gate::authorize('update', $item);
+
+        if (! $item->isOpen() && ! auth()->user()->isAdmin()) {
+            return redirect()
+                ->route('my.items')
+                ->with('error', 'Laporan yang sedang diklaim atau sudah dikembalikan tidak dapat diubah.');
+        }
 
         $categories   = Category::orderBy('nama')->get();
         $locations    = Location::orderBy('nama')->get();
@@ -158,6 +165,12 @@ class ItemController extends Controller
     public function update(UpdateItemRequest $request, Item $item): RedirectResponse
     {
         Gate::authorize('update', $item);
+
+        if (! $item->isOpen() && ! auth()->user()->isAdmin()) {
+            return redirect()
+                ->route('my.items')
+                ->with('error', 'Laporan yang sedang diklaim atau sudah dikembalikan tidak dapat diubah.');
+        }
 
         $validated = $request->validated();
         $fotoPath  = $item->foto;
@@ -179,7 +192,12 @@ class ItemController extends Controller
         // Titik pengambilan hanya berlaku untuk temuan
         $pickupPointId = $validated['tipe'] === 'temuan' ? $validated['pickup_point_id'] : null;
 
-        $item->update([
+        // Sinkronkan status barang jika laporan masih berstatus terbuka
+        $statusBarang = $item->isOpen()
+            ? ($validated['tipe'] === 'hilang' ? 'hilang' : 'ditemukan')
+            : $item->status;
+
+        $updateData = [
             'tipe'            => $validated['tipe'],
             'judul'           => $validated['judul'],
             'category_id'     => $validated['category_id'],
@@ -188,11 +206,22 @@ class ItemController extends Controller
             'location_id'     => $validated['location_id'],
             'pickup_point_id' => $pickupPointId,
             'tanggal'         => $validated['tanggal'],
-        ]);
+            'status'          => $statusBarang,
+        ];
+
+        // Jika diedit oleh non-admin atau sebelumnya ditolak, kembalikan ke antrean moderasi admin
+        if (! auth()->user()->isAdmin() || $item->isRejected()) {
+            $updateData['status_moderasi']  = 'menunggu';
+            $updateData['catatan_moderasi'] = null;
+            $updateData['moderated_at']     = null;
+            $updateData['moderated_by']     = null;
+        }
+
+        $item->update($updateData);
 
         return redirect()
             ->route('my.items')
-            ->with('success', "Laporan \"{$item->judul}\" berhasil diperbarui!");
+            ->with('success', "Laporan \"{$item->judul}\" berhasil diperbarui dan sedang menunggu verifikasi admin.");
     }
 
     /**
@@ -201,6 +230,12 @@ class ItemController extends Controller
     public function destroy(Item $item): RedirectResponse
     {
         Gate::authorize('delete', $item);
+
+        if (! $item->isOpen() && ! auth()->user()->isAdmin()) {
+            return redirect()
+                ->route('my.items')
+                ->with('error', 'Laporan yang sedang diklaim atau sudah dikembalikan tidak dapat dihapus.');
+        }
 
         // Hapus file foto jika ada
         if ($item->foto) {
@@ -221,6 +256,12 @@ class ItemController extends Controller
     public function markAsReturned(Item $item): RedirectResponse
     {
         Gate::authorize('update', $item);
+
+        if (! $item->isApproved()) {
+            return redirect()
+                ->back()
+                ->with('error', 'Barang yang belum disetujui admin tidak dapat ditandai dikembalikan.');
+        }
 
         if ($item->status === 'dikembalikan') {
             return redirect()

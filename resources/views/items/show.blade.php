@@ -152,7 +152,7 @@
                                         </a>
                                     </div>
 
-                                    @if ($item->status === 'diklaim')
+                                    @if ($item->status === 'diklaim' && $item->isApproved())
                                         <form method="POST" action="{{ route('items.returned', $item) }}" onsubmit="return confirm('Apakah Anda yakin barang ini sudah diserahkan/dikembalikan kepada pemilik sah?');">
                                             @csrf
                                             <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors">
@@ -161,29 +161,31 @@
                                         </form>
                                     @endif
 
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <!-- Tombol Edit -->
-                                        @can('update', $item)
-                                            <a href="{{ route('items.edit', $item) }}"
-                                               class="flex-1 text-center py-2 px-3 rounded-xl text-xs font-semibold text-ink bg-gray-100 hover:bg-gray-200 transition-colors">
-                                                Edit Laporan
-                                            </a>
-                                        @endcan
+                                    @if ($item->isOpen() || Auth::user()->isAdmin())
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <!-- Tombol Edit -->
+                                            @can('update', $item)
+                                                <a href="{{ route('items.edit', $item) }}"
+                                                   class="flex-1 text-center py-2 px-3 rounded-xl text-xs font-semibold text-ink bg-gray-100 hover:bg-gray-200 transition-colors">
+                                                    Edit Laporan
+                                                </a>
+                                            @endcan
 
-                                        <!-- Tombol Hapus -->
-                                        @can('delete', $item)
-                                            <form method="POST" action="{{ route('items.destroy', $item) }}"
-                                                  onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan ini?');"
-                                                  class="flex-1">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit"
-                                                        class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
-                                                    Hapus
-                                                </button>
-                                            </form>
-                                        @endcan
-                                    </div>
+                                            <!-- Tombol Hapus -->
+                                            @can('delete', $item)
+                                                <form method="POST" action="{{ route('items.destroy', $item) }}"
+                                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan ini?');"
+                                                      class="flex-1">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                            class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            @endcan
+                                        </div>
+                                    @endif
                                 </div>
                             @else
                                 <!-- Aksi untuk Non-Pemilik -->

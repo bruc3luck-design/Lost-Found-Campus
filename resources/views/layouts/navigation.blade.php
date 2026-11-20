@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="sticky top-0 z-40 bg-white shadow-sm border-b border-gray-100">
+<nav x-data="{ open: false, helpOpen: false }" class="sticky top-0 z-40 bg-white shadow-sm border-b border-gray-100">
     <!-- Main Navbar Putih Bersih Bergaya Portal Resmi UIN SSC -->
     <div class="w-full max-w-7xl 2xl:max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12">
         <div class="flex justify-between h-20 items-center">
@@ -61,12 +61,13 @@
                     <div class="relative" x-data="{ notifOpen: false }">
                         <button @click="notifOpen = ! notifOpen"
                                 class="relative p-2 rounded-xl text-gray-600 hover:text-uin-500 hover:bg-gray-50 focus:outline-none transition-colors"
-                                title="Notifikasi">
+                                title="Notifikasi"
+                                aria-label="Notifikasi">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                             </svg>
                             @if ($unreadNotifCount > 0)
-                                <span class="absolute top-1 right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow-xs">
+                                <span aria-hidden="true" class="absolute top-1 right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow-xs">
                                     {{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}
                                 </span>
                             @endif
@@ -150,10 +151,11 @@
                 @else
                     <!-- Tombol Aksi Khas Portal UIN SSC -->
                     <div class="flex items-center space-x-2.5 pl-3">
-                        <a href="{{ route('login') }}"
-                           class="inline-flex items-center justify-center px-4 py-2 border-2 border-gold-500 text-gold-500 hover:bg-gold-500 hover:text-white rounded-xl text-xs font-bold transition-all shadow-xs">
+                        <button type="button"
+                                @click="helpOpen = true"
+                                class="inline-flex items-center justify-center px-4 py-2 border-2 border-gold-500 text-gold-500 hover:bg-gold-500 hover:text-white rounded-xl text-xs font-bold transition-all shadow-xs">
                             Bantuan
-                        </a>
+                        </button>
                         <a href="{{ route('login') }}"
                            class="inline-flex items-center justify-center px-5 py-2.5 bg-uin-500 hover:bg-uin-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-sm">
                             <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -168,18 +170,18 @@
             <!-- Tombol Hamburger & Notifikasi Mobile -->
             <div class="flex items-center space-x-1 md:hidden">
                 @auth
-                    <a href="{{ route('notifications.index') }}" class="relative p-2 rounded-xl text-gray-600 hover:text-uin-500 hover:bg-gray-100 transition-colors" title="Notifikasi">
+                    <a href="{{ route('notifications.index') }}" class="relative p-2 rounded-xl text-gray-600 hover:text-uin-500 hover:bg-gray-100 transition-colors" title="Notifikasi" aria-label="Notifikasi">
                         <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                         </svg>
                         @if (Auth::user()->unreadNotifications()->count() > 0)
-                            <span class="absolute top-1 right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow-xs">
+                            <span aria-hidden="true" class="absolute top-1 right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow-xs">
                                 {{ Auth::user()->unreadNotifications()->count() > 9 ? '9+' : Auth::user()->unreadNotifications()->count() }}
                             </span>
                         @endif
                     </a>
                 @endauth
-                <button @click="open = ! open" class="p-2 rounded-xl text-gray-600 hover:text-uin-500 hover:bg-gray-100 transition-colors">
+                <button @click="open = ! open" class="p-2 rounded-xl text-gray-600 hover:text-uin-500 hover:bg-gray-100 transition-colors" aria-label="Menu Navigasi">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -199,28 +201,10 @@
         </div>
 
         <div class="px-4 pt-3 pb-2 space-y-1">
-            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('home') ? 'bg-uin-50 text-uin-500' : 'text-gray-700 hover:bg-gray-50' }}">
-                Beranda
-            </a>
+            <button type="button" @click="helpOpen = true; open = false" class="w-full text-left block px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                Panduan &amp; Pusat Bantuan
+            </button>
             @auth
-                @if (Route::has('items.create'))
-                    <a href="{{ route('items.create') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                        Lapor Barang
-                    </a>
-                @endif
-                @if (Route::has('my.history'))
-                    <a href="{{ route('my.history') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs(['my.history', 'my.items']) ? 'bg-uin-50 text-uin-500' : 'text-gray-700 hover:bg-gray-50' }}">
-                        Riwayat Saya
-                    </a>
-                @endif
-                <a href="{{ route('notifications.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('notifications.*') ? 'bg-uin-50 text-uin-500' : 'text-gray-700 hover:bg-gray-50' }}">
-                    <span>Notifikasi</span>
-                    @if (Auth::user()->unreadNotifications()->count() > 0)
-                        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
-                            {{ Auth::user()->unreadNotifications()->count() }}
-                        </span>
-                    @endif
-                </a>
                 @if (Auth::user()->isAdmin())
                     <a href="/admin" class="block px-3 py-2 rounded-xl text-sm font-bold bg-gold-100 text-amber-900 border border-gold-500/40 my-2">
                         Panel Admin
@@ -250,5 +234,50 @@
                 </a>
             </div>
         @endauth
+    </div>
+
+    <!-- Modal Panduan & Pusat Bantuan -->
+    <div x-show="helpOpen"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+         @keydown.escape.window="helpOpen = false">
+        <div @click.outside="helpOpen = false"
+             class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-lg w-full overflow-hidden">
+            <div class="px-6 py-4 bg-uin-700 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-gold-500"></span>
+                    <h3 class="font-bold text-sm sm:text-base">Panduan &amp; Pusat Bantuan Lost &amp; Found</h3>
+                </div>
+                <button type="button" @click="helpOpen = false" class="text-white/80 hover:text-white" aria-label="Tutup Bantuan">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-xs sm:text-sm text-gray-700">
+                <div class="p-3.5 rounded-xl bg-uin-50/60 border border-uin-500/20">
+                    <div class="font-bold text-uin-700 mb-1">1. Login dengan Akun SSO / Portal Kampus</div>
+                    <p class="text-xs text-gray-600 leading-relaxed">Gunakan NIM (Mahasiswa) atau NIP (Dosen) beserta password Portal Akademik UIN Siber Syekh Nurjati Cirebon untuk mulai melapor atau mengklaim barang.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200/80">
+                    <div class="font-bold text-ink mb-1">2. Melaporkan &amp; Moderasi Admin</div>
+                    <p class="text-xs text-gray-600 leading-relaxed">Setiap laporan barang hilang maupun temuan akan diverifikasi terlebih dahulu oleh Administrator sebelum tayang di halaman publik untuk menjaga ketertiban informasi.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-gold-100/50 border border-gold-500/30">
+                    <div class="font-bold text-amber-900 mb-1">3. Titik Penyerahan &amp; Pengambilan Resmi</div>
+                    <p class="text-xs text-gray-700 leading-relaxed">Barang temuan fisik dapat dititipkan dan diambil melalui <strong>Pos Satpam Gerbang Utama</strong> atau <strong>Ruang Layanan Gedung PUSTIKOM Lantai 1</strong> dengan menunjukkan bukti klaim yang telah disetujui.</p>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2">
+                <button type="button" @click="helpOpen = false" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-700 bg-gray-200/80 hover:bg-gray-300 transition-colors">
+                    Tutup
+                </button>
+                @guest
+                    <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-uin-500 hover:bg-uin-700 transition-colors">
+                        Masuk Portal Sekarang
+                    </a>
+                @endguest
+            </div>
+        </div>
     </div>
 </nav>

@@ -125,7 +125,7 @@ class ItemResource extends Resource
                     ->label('Foto')
                     ->disk('public')
                     ->circular()
-                    ->defaultImageUrl(url('/favicon.ico')),
+                    ->defaultImageUrl(asset('images/no-image.svg')),
                 Tables\Columns\TextColumn::make('judul')
                     ->label('Judul')
                     ->searchable()

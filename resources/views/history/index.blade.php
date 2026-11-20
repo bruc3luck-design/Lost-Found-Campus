@@ -66,16 +66,19 @@
                         <div class="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-sm hover:shadow transition-shadow flex flex-col justify-between">
                             <div>
                                 <!-- Header: Tipe & Status -->
-                                <div class="flex items-center justify-between gap-2 mb-3">
-                                    <div class="flex items-center space-x-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider {{ $item->tipe === 'hilang' ? 'bg-rose-600 text-white' : 'bg-uin-500 text-white' }}">
                                             {{ $item->tipeLabel() }}
                                         </span>
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $item->statusBadgeClasses() }}">
                                             {{ $item->statusLabel() }}
                                         </span>
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $item->moderasiBadgeClasses() }}">
+                                            {{ $item->moderasiLabel() }}
+                                        </span>
                                     </div>
-                                    <span class="text-[11px] text-gray-400">
+                                    <span class="text-[11px] text-gray-400 shrink-0">
                                         {{ $item->tanggal->translatedFormat('d M Y') }}
                                     </span>
                                 </div>
@@ -109,6 +112,34 @@
                                 @if ($item->pickupPoint)
                                     <div class="mb-3 px-3 py-1.5 rounded-lg bg-gold-100/50 border border-gold-500/30 text-[11px] text-ink flex items-center">
                                         <strong class="text-uin-700 mr-1">Titik Pengambilan:</strong> {{ $item->pickupPoint->nama }}
+                                    </div>
+                                @endif
+
+                                <!-- Status Moderasi Admin & Keterangan -->
+                                @if ($item->isPending())
+                                    <div class="mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start">
+                                        <svg class="w-4 h-4 text-amber-600 mr-2 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        <div>
+                                            <strong class="font-bold">Menunggu Verifikasi Admin:</strong>
+                                            <span class="text-amber-800">Laporan Anda sedang ditinjau oleh tim admin sebelum dipublikasikan ke portal.</span>
+                                        </div>
+                                    </div>
+                                @elseif ($item->isRejected())
+                                    <div class="mb-3 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-900 flex items-start">
+                                        <svg class="w-4 h-4 text-rose-600 mr-2 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        <div>
+                                            <strong class="font-bold">Laporan Ditolak:</strong>
+                                            <span class="text-rose-800">{{ $item->catatan_moderasi ? 'Alasan: ' . $item->catatan_moderasi : 'Laporan tidak memenuhi kriteria publikasi portal.' }}</span>
+                                        </div>
+                                    </div>
+                                @elseif ($item->disembunyikan)
+                                    <div class="mb-3 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-center">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>
+                                        Laporan ini disembunyikan oleh moderator/admin.
                                     </div>
                                 @endif
 
@@ -148,7 +179,7 @@
 
                                 <div class="flex items-center space-x-1.5">
                                     <!-- Tombol Tandai Dikembalikan jika status diklaim -->
-                                    @if ($item->status === 'diklaim')
+                                    @if ($item->status === 'diklaim' && $item->isApproved())
                                         <form method="POST" action="{{ route('items.returned', $item) }}" onsubmit="return confirm('Apakah Anda yakin barang ini sudah diserahkan/dikembalikan kepada pemilik sah?');">
                                             @csrf
                                             <button type="submit" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
@@ -157,21 +188,23 @@
                                         </form>
                                     @endif
 
-                                    @can('update', $item)
-                                        <a href="{{ route('items.edit', $item) }}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
-                                            Edit
-                                        </a>
-                                    @endcan
+                                    @if ($item->isOpen() || Auth::user()->isAdmin())
+                                        @can('update', $item)
+                                            <a href="{{ route('items.edit', $item) }}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
+                                                Edit
+                                            </a>
+                                        @endcan
 
-                                    @can('delete', $item)
-                                        <form method="POST" action="{{ route('items.destroy', $item) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan ini?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    @endcan
+                                        @can('delete', $item)
+                                            <form method="POST" action="{{ route('items.destroy', $item) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @endcan
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -206,6 +239,10 @@
             @else
                 <div class="space-y-4">
                     @foreach ($myClaims as $claim)
+                        @php
+                            $claimItem = $claim->item;
+                            $isItemTrashed = ! $claimItem || $claimItem->trashed();
+                        @endphp
                         <div class="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-sm {{ $claim->status === 'disetujui' ? 'ring-2 ring-emerald-500/30 bg-emerald-50/10' : '' }}">
                             <!-- Baris Header Klaim -->
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3 mb-3">
@@ -214,22 +251,34 @@
                                         <span class="text-xs text-gray-500">Diajukan pada: {{ $claim->created_at->translatedFormat('d M Y, H:i') }} WIB</span>
                                     </div>
                                     <h3 class="font-bold text-sm text-ink mt-0.5">
-                                        <a href="{{ route('items.show', $claim->item) }}" class="hover:text-uin-500 transition-colors">
-                                            {{ $claim->item->judul }}
-                                        </a>
+                                        @if (! $isItemTrashed)
+                                            <a href="{{ route('items.show', $claimItem) }}" class="hover:text-uin-500 transition-colors">
+                                                {{ $claimItem->judul }}
+                                            </a>
+                                        @else
+                                            <span class="text-gray-500">{{ $claimItem?->judul ?? 'Laporan Barang' }}</span>
+                                        @endif
                                     </h3>
-                                    <div class="text-xs text-gray-500">
-                                        Pelapor: <strong>{{ $claim->item->user->name }}</strong> ({{ $claim->item->user->prodi ?? 'UIN SSC' }})
-                                    </div>
+                                    @if ($claimItem && $claimItem->user)
+                                        <div class="text-xs text-gray-500">
+                                            Pelapor: <strong>{{ $claimItem->user->name }}</strong> ({{ $claimItem->user->prodi ?? 'UIN SSC' }})
+                                        </div>
+                                    @endif
                                 </div>
 
-                                <div class="flex items-center space-x-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $claim->statusBadgeClasses() }}">
                                         Klaim: {{ $claim->statusLabel() }}
                                     </span>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border {{ $claim->item->statusBadgeClasses() }}">
-                                        Barang: {{ $claim->item->statusLabel() }}
-                                    </span>
+                                    @if ($isItemTrashed)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border bg-gray-100 text-gray-600 border-gray-300">
+                                            Laporan Dihapus Pelapor
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border {{ $claimItem->statusBadgeClasses() }}">
+                                            Barang: {{ $claimItem->statusLabel() }}
+                                        </span>
+                                    @endif
                                 </div>
                             </div>
 
@@ -248,7 +297,7 @@
                             @endif
 
                             <!-- JIKA KLAIM DISETUJUI: TAMPILKAN TOMBOL WHATSAPP PELAPOR & TITIK PENGAMBILAN -->
-                            @if ($claim->status === 'disetujui')
+                            @if ($claim->status === 'disetujui' && $claimItem && $claimItem->user)
                                 <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
                                     <div class="text-xs text-emerald-950 font-semibold flex items-center">
                                         <svg class="w-4 h-4 text-emerald-600 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -258,8 +307,8 @@
                                     </div>
 
                                     @php
-                                        $waPelapor = $claim->item->user->nomorWaFormatted();
-                                        $waUrlPenklaim = $waPelapor ? 'https://wa.me/' . $waPelapor . '?text=' . urlencode("Halo {$claim->item->user->name}, klaim saya atas barang {$claim->item->judul} telah disetujui di Lost & Found UIN SSC. Kapan dan di mana saya bisa mengambil barang tersebut?") : null;
+                                        $waPelapor = $claimItem->user->nomorWaFormatted();
+                                        $waUrlPenklaim = $waPelapor ? 'https://wa.me/' . $waPelapor . '?text=' . urlencode("Halo {$claimItem->user->name}, klaim saya atas barang {$claimItem->judul} telah disetujui di Lost & Found UIN SSC. Kapan dan di mana saya bisa mengambil barang tersebut?") : null;
                                     @endphp
 
                                     <div class="flex flex-wrap items-center gap-3">
@@ -269,15 +318,15 @@
                                                 <svg class="w-4 h-4 mr-1.5 fill-current" viewBox="0 0 24 24">
                                                     <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.539 1.765.814 2.791.814 3.179 0 5.766-2.587 5.767-5.766.001-3.181-2.585-5.766-5.767-5.766zm3.374 8.232c-.143.402-.834.774-1.162.825-.329.051-.734.073-2.18-.518-1.745-.714-2.874-2.483-2.96-2.599-.088-.116-.708-.941-.708-1.793s.447-1.272.607-1.446c.16-.175.348-.218.465-.218.116 0 .232.001.334.006.107.005.25.04.391.378.143.348.49 1.196.533 1.283.043.087.072.189.014.305-.058.116-.087.189-.174.29-.087.102-.183.228-.261.306-.088.087-.179.182-.077.357.102.174.453.748.972 1.211.669.596 1.233.78 1.408.867.174.088.276.073.378-.044.103-.116.436-.508.552-.682.116-.174.232-.146.392-.087.16.058 1.017.479 1.191.566.175.088.291.131.334.204.043.073.043.422-.1 1.224z"/>
                                                 </svg>
-                                                Hubungi Pelapor via WhatsApp ({{ $claim->item->user->no_wa }})
+                                                Hubungi Pelapor via WhatsApp ({{ $claimItem->user->no_wa }})
                                             </a>
                                         @else
                                             <span class="text-xs text-gray-500">Nomor WhatsApp pelapor belum dicantumkan.</span>
                                         @endif
 
-                                        @if ($claim->item->pickupPoint)
+                                        @if ($claimItem->pickupPoint)
                                             <div class="text-xs text-emerald-900 bg-white px-3 py-1.5 rounded-lg border border-emerald-300">
-                                                <strong>Titik Pengambilan:</strong> {{ $claim->item->pickupPoint->nama }}
+                                                <strong>Titik Pengambilan:</strong> {{ $claimItem->pickupPoint->nama }}
                                             </div>
                                         @endif
                                     </div>

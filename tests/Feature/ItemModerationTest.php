@@ -251,4 +251,73 @@ class ItemModerationTest extends TestCase
         $responsePost->assertRedirect(route('home'));
         $responsePost->assertSessionHas('error');
     }
+
+    public function test_mengedit_laporan_yang_sudah_disetujui_atau_ditolak_mengembalikan_status_moderasi_ke_menunggu(): void
+    {
+        $pickupPoint = Location::where('is_pickup_point', true)->first();
+
+        $item = Item::create([
+            'user_id'         => $this->mahasiswa->id,
+            'tipe'            => 'hilang',
+            'judul'           => 'Laporan Awal Disetujui',
+            'category_id'     => $this->kategori->id,
+            'location_id'     => $this->lokasi->id,
+            'tanggal'         => now()->toDateString(),
+            'deskripsi'       => 'Deskripsi awal.',
+            'status'          => 'hilang',
+            'status_moderasi' => 'disetujui',
+            'disembunyikan'   => false,
+        ]);
+
+        $this->actingAs($this->mahasiswa);
+
+        $response = $this->put(route('items.update', $item), [
+            'tipe'            => 'temuan',
+            'judul'           => 'Laporan Diedit Menjadi Temuan',
+            'category_id'     => $this->kategori->id,
+            'location_id'     => $this->lokasi->id,
+            'pickup_point_id' => $pickupPoint->id,
+            'tanggal'         => now()->toDateString(),
+            'deskripsi'       => 'Deskripsi baru setelah diedit.',
+        ]);
+
+        $response->assertRedirect(route('my.items'));
+
+        $item->refresh();
+        $this->assertEquals('menunggu', $item->status_moderasi);
+        $this->assertEquals('temuan', $item->tipe);
+        $this->assertEquals('ditemukan', $item->status);
+    }
+
+    public function test_riwayat_klaim_tetap_aman_meski_laporan_dihapus_pelapor(): void
+    {
+        $item = Item::create([
+            'user_id'         => $this->mahasiswa->id,
+            'tipe'            => 'hilang',
+            'judul'           => 'Barang Akan Dihapus Pelapor',
+            'category_id'     => $this->kategori->id,
+            'location_id'     => $this->lokasi->id,
+            'tanggal'         => now()->toDateString(),
+            'deskripsi'       => 'Deskripsi barang.',
+            'status'          => 'hilang',
+            'status_moderasi' => 'disetujui',
+            'disembunyikan'   => false,
+        ]);
+
+        \App\Models\Claim::create([
+            'item_id'    => $item->id,
+            'claimer_id' => $this->mahasiswaLain->id,
+            'bukti'      => 'Saya menemukan barang tersebut di dekat taman.',
+            'status'     => 'menunggu',
+        ]);
+
+        // Pelapor menghapus barangnya
+        $this->actingAs($this->mahasiswa)->delete(route('items.destroy', $item));
+
+        // Penklaim membuka halaman riwayat tab klaim -> tidak boleh 500 error
+        $response = $this->actingAs($this->mahasiswaLain)->get(route('my.history', ['tab' => 'klaim']));
+        $response->assertStatus(200);
+        $response->assertSee('Barang Akan Dihapus Pelapor');
+        $response->assertSee('Laporan Dihapus Pelapor');
+    }
 }

@@ -28,6 +28,11 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(null) // Menggunakan login portal kampus bawaan aplikasi
             ->brandName('Lost & Found Campus UIN SSC')
+            ->font('Plus Jakarta Sans', provider: \Filament\FontProviders\LocalFontProvider::class)
+            ->renderHook(
+                'panels::head.end',
+                fn (): string => '<style>select.fi-select-input { background-image: none !important; padding-inline-end: 2rem !important; }</style>',
+            )
             ->colors([
                 'primary' => [
                     50 => '#E6F2EC',

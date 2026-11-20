@@ -79,6 +79,13 @@ class LoginController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
+        // Cegah redirect intended ke halaman /admin apabila user yang login bukan admin
+        $intendedUrl  = (string) $request->session()->get('url.intended', '');
+        $intendedPath = (string) (parse_url($intendedUrl, PHP_URL_PATH) ?? '');
+        if (! $user->isAdmin() && ($intendedPath === '/admin' || str_starts_with($intendedPath, '/admin/'))) {
+            $request->session()->forget('url.intended');
+        }
+
         return redirect()->intended(route('home'));
     }
 

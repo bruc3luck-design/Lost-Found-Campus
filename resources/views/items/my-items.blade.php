@@ -46,8 +46,8 @@
                     <div class="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-sm hover:shadow transition-shadow flex flex-col justify-between">
                         <div>
                             <!-- Header Kartu: Tipe, Status, & Tanggal -->
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <div class="flex items-center space-x-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $item->tipeBadgeClasses() }}">
                                         {{ $item->tipeLabel() }}
                                     </span>
@@ -58,7 +58,7 @@
                                         {{ $item->moderasiLabel() }}
                                     </span>
                                 </div>
-                                <span class="text-[11px] text-gray-400">
+                                <span class="text-[11px] text-gray-400 shrink-0">
                                     {{ $item->tanggal->translatedFormat('d M Y') }}
                                 </span>
                             </div>
@@ -79,7 +79,11 @@
                                 @endif
 
                                 <div class="flex-1 min-w-0">
-                                    <h2 class="text-sm font-bold text-ink truncate">{{ $item->judul }}</h2>
+                                    <h2 class="text-sm font-bold text-ink truncate">
+                                        <a href="{{ route('items.show', $item) }}" class="hover:text-uin-500 transition-colors">
+                                            {{ $item->judul }}
+                                        </a>
+                                    </h2>
                                     <p class="text-xs text-gray-500 line-clamp-2 mt-1 leading-relaxed">{{ $item->deskripsi }}</p>
 
                                     <!-- Informasi Kategori & Lokasi -->
@@ -138,30 +142,44 @@
                         </div>
 
                         <!-- Baris Aksi Kartu -->
-                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
-                            <div class="text-[11px] text-gray-500">
-                                <span class="font-semibold text-ink">{{ $item->claims_count }}</span> klaim masuk
-                            </div>
+                        <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <a href="{{ route('claims.incoming', $item) }}" class="inline-flex items-center text-xs font-semibold text-uin-500 hover:text-uin-700">
+                                <svg class="w-4 h-4 mr-1 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                </svg>
+                                Klaim Masuk ({{ $item->claims_count }})
+                            </a>
 
                             <div class="flex items-center space-x-2">
-                                @can('update', $item)
-                                    <a href="{{ route('items.edit', $item) }}"
-                                       class="px-3 py-1.5 rounded-lg text-xs font-medium text-ink bg-gray-100 hover:bg-gray-200 transition-colors">
-                                        Edit
-                                    </a>
-                                @endcan
-
-                                @can('delete', $item)
-                                    <form method="POST" action="{{ route('items.destroy', $item) }}"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan ini? Tindakan ini tidak dapat dibatalkan.');">
+                                @if ($item->status === 'diklaim' && $item->isApproved())
+                                    <form method="POST" action="{{ route('items.returned', $item) }}" onsubmit="return confirm('Apakah Anda yakin barang ini sudah diserahkan/dikembalikan kepada pemilik sah?');">
                                         @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                                class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
-                                            Hapus
+                                        <button type="submit" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
+                                            &check; Tandai Dikembalikan
                                         </button>
                                     </form>
-                                @endcan
+                                @endif
+
+                                @if ($item->isOpen() || Auth::user()->isAdmin())
+                                    @can('update', $item)
+                                        <a href="{{ route('items.edit', $item) }}"
+                                           class="px-3 py-1.5 rounded-lg text-xs font-medium text-ink bg-gray-100 hover:bg-gray-200 transition-colors">
+                                            Edit
+                                        </a>
+                                    @endcan
+
+                                    @can('delete', $item)
+                                        <form method="POST" action="{{ route('items.destroy', $item) }}"
+                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan ini? Tindakan ini tidak dapat dibatalkan.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endcan
+                                @endif
                             </div>
                         </div>
                     </div>

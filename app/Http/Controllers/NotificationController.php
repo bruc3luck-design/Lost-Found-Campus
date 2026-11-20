@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Item;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,6 +32,13 @@ class NotificationController extends Controller
 
         if (is_null($notification->read_at)) {
             $notification->markAsRead();
+        }
+
+        $itemId = $notification->data['item_id'] ?? null;
+        if ($itemId && ! Item::where('id', $itemId)->exists()) {
+            return redirect()
+                ->route('notifications.index')
+                ->with('error', 'Laporan barang terkait notifikasi ini telah dihapus.');
         }
 
         $targetUrl = $notification->data['url'] ?? null;
