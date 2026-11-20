@@ -68,7 +68,7 @@
 
         <!-- Filter & Pencarian (Mobile Friendly) -->
         <div class="bg-white rounded-2xl border border-gray-200/80 p-3.5 sm:p-5 shadow-sm"
-             x-data="{ showFilterDetails: {{ request()->hasAny(['kategori', 'lokasi', 'dari', 'sampai']) ? 'true' : 'false' }} }">
+             x-data="{ showFilterDetails: {{ request()->hasAny(['kategori', 'lokasi', 'status', 'dari', 'sampai']) ? 'true' : 'false' }} }">
             <form method="GET" action="{{ route('home') }}" class="space-y-3">
                 <!-- Pertahankan Tab Aktif -->
                 <input type="hidden" name="tipe" value="{{ $tipeAktif }}">
@@ -115,20 +115,20 @@
                         <span x-show="! showFilterDetails" class="ml-1 text-[11px]">&#9660;</span>
                     </button>
 
-                    @if (request()->hasAny(['q', 'kategori', 'lokasi', 'dari', 'sampai']))
+                    @if (request()->hasAny(['q', 'kategori', 'lokasi', 'status', 'dari', 'sampai']))
                         <a href="{{ route('home', ['tipe' => $tipeAktif]) }}" class="py-2 px-2.5 text-xs font-semibold text-rose-600 hover:underline shrink-0">
                             Reset
                         </a>
                     @endif
                 </div>
 
-                <!-- Detail Filter Tambahan (Kategori, Lokasi, Rentang Tanggal) -->
+                <!-- Detail Filter Tambahan (Kategori, Lokasi, Status, Rentang Tanggal) -->
                 <div x-show="showFilterDetails"
                      x-cloak
                      x-transition:enter="transition ease-out duration-200"
                      x-transition:enter-start="opacity-0 -translate-y-2"
                      x-transition:enter-end="opacity-100 translate-y-0"
-                     class="pt-3 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                     class="pt-3 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
                     <!-- Kategori -->
                     <div>
                         <label for="kategori" class="block font-semibold text-gray-700 mb-1 text-xs">Kategori</label>
@@ -155,6 +155,17 @@
                         </select>
                     </div>
 
+                    <!-- Status Barang -->
+                    <div>
+                        <label for="status" class="block font-semibold text-gray-700 mb-1 text-xs">Status Laporan</label>
+                        <select name="status" id="status" class="w-full px-2.5 py-1.5 sm:py-2 rounded-xl border border-gray-300 text-xs text-ink bg-white focus:ring-uin-500 focus:border-uin-500">
+                            <option value="">Semua Status</option>
+                            <option value="terbuka" {{ request('status') === 'terbuka' ? 'selected' : '' }}>Masih Terbuka (Aktif)</option>
+                            <option value="diklaim" {{ request('status') === 'diklaim' ? 'selected' : '' }}>Sedang Diklaim</option>
+                            <option value="dikembalikan" {{ request('status') === 'dikembalikan' ? 'selected' : '' }}>Sudah Dikembalikan</option>
+                        </select>
+                    </div>
+
                     <!-- Tanggal Dari -->
                     <div>
                         <label for="dari" class="block font-semibold text-gray-700 mb-1 text-xs">Dari Tanggal</label>
@@ -167,7 +178,7 @@
                         <input type="date" name="sampai" id="sampai" value="{{ request('sampai') }}" class="w-full px-2.5 py-1.5 sm:py-2 rounded-xl border border-gray-300 text-xs text-ink bg-white focus:ring-uin-500 focus:border-uin-500">
                     </div>
 
-                    <div class="sm:col-span-2 lg:col-span-4 flex items-center justify-end space-x-2 pt-1">
+                    <div class="sm:col-span-2 lg:col-span-5 flex items-center justify-end space-x-2 pt-1">
                         <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-white bg-uin-500 hover:bg-uin-700 transition-colors">
                             Terapkan Filter
                         </button>
@@ -190,7 +201,7 @@
                     Tidak ditemukan laporan barang {{ $tipeAktif === 'hilang' ? 'kehilangan' : 'temuan' }} yang cocok dengan filter atau kata kunci pencarian Anda.
                 </p>
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
-                    @if (request()->hasAny(['q', 'kategori', 'lokasi', 'dari', 'sampai']))
+                    @if (request()->hasAny(['q', 'kategori', 'lokasi', 'status', 'dari', 'sampai']))
                         <a href="{{ route('home', ['tipe' => $tipeAktif]) }}" class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
                             Hapus Filter
                         </a>

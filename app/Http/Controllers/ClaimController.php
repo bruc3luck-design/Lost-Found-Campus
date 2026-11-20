@@ -85,6 +85,11 @@ class ClaimController extends Controller
 
         $validated = $request->validated();
 
+        // Simpan / perbarui nomor WhatsApp penklaim jika diisi
+        if (filled($validated['no_wa'] ?? null)) {
+            auth()->user()->update(['no_wa' => trim($validated['no_wa'])]);
+        }
+
         // Upload bukti foto jika disertakan
         $fotoPath = null;
         if ($request->hasFile('bukti_foto')) {

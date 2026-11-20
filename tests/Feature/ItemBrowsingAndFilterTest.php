@@ -196,6 +196,43 @@ class ItemBrowsingAndFilterTest extends TestCase
         $respLok->assertDontSee('Barang Dompet di Perpus');
     }
 
+    public function test_filter_status_barang_di_beranda(): void
+    {
+        Item::create([
+            'user_id'         => $this->mahasiswa1->id,
+            'tipe'            => 'hilang',
+            'judul'           => 'Barang Masih Hilang Aktif',
+            'category_id'     => $this->katDompet->id,
+            'location_id'     => $this->lokPerpus->id,
+            'tanggal'         => now()->toDateString(),
+            'deskripsi'       => 'Masih dicari.',
+            'status'          => 'hilang',
+            'status_moderasi' => 'disetujui',
+            'disembunyikan'   => false,
+        ]);
+
+        Item::create([
+            'user_id'         => $this->mahasiswa1->id,
+            'tipe'            => 'hilang',
+            'judul'           => 'Barang Sudah Kembali Ke Pemilik',
+            'category_id'     => $this->katDompet->id,
+            'location_id'     => $this->lokPerpus->id,
+            'tanggal'         => now()->toDateString(),
+            'deskripsi'       => 'Sudah selesai.',
+            'status'          => 'dikembalikan',
+            'status_moderasi' => 'disetujui',
+            'disembunyikan'   => false,
+        ]);
+
+        $respTerbuka = $this->get('/?tipe=hilang&status=terbuka');
+        $respTerbuka->assertSee('Barang Masih Hilang Aktif');
+        $respTerbuka->assertDontSee('Barang Sudah Kembali Ke Pemilik');
+
+        $respDikembalikan = $this->get('/?tipe=hilang&status=dikembalikan');
+        $respDikembalikan->assertSee('Barang Sudah Kembali Ke Pemilik');
+        $respDikembalikan->assertDontSee('Barang Masih Hilang Aktif');
+    }
+
     public function test_item_yang_disembunyikan_tidak_muncul_di_beranda(): void
     {
         $item = Item::create([

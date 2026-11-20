@@ -58,19 +58,19 @@
                     <div class="p-4 sm:p-5 transition-colors flex items-start gap-3 sm:gap-4 {{ $isUnread ? 'bg-uin-50/40 hover:bg-uin-50/60' : 'bg-white hover:bg-gray-50/70' }}">
                         <!-- Ikon Indikator Tipe Notifikasi -->
                         <div class="shrink-0 mt-0.5">
-                            @if ($type === 'claim_received')
+                            @if (in_array($type, ['claim_received', 'item_pending_moderation']))
                                 <div class="w-10 h-10 rounded-xl bg-amber-50 text-gold-500 border border-gold-500/30 flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                                     </svg>
                                 </div>
-                            @elseif ($type === 'claim_approved')
+                            @elseif (in_array($type, ['claim_approved', 'item_approved']))
                                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-500/30 flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                     </svg>
                                 </div>
-                            @elseif ($type === 'claim_rejected')
+                            @elseif (in_array($type, ['claim_rejected', 'item_rejected']))
                                 <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 border border-rose-500/30 flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>

@@ -8,6 +8,7 @@ use App\Models\Location;
 use App\Models\User;
 use App\Notifications\ItemApprovedNotification;
 use App\Notifications\ItemRejectedNotification;
+use App\Notifications\NewItemPendingModerationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -319,5 +320,48 @@ class ItemModerationTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Barang Akan Dihapus Pelapor');
         $response->assertSee('Laporan Dihapus Pelapor');
+    }
+
+    public function test_admin_menerima_notifikasi_ketika_ada_laporan_baru_atau_edit_laporan(): void
+    {
+        Notification::fake();
+
+        $this->actingAs($this->mahasiswa);
+
+        $response = $this->post('/lapor', [
+            'tipe'        => 'hilang',
+            'judul'       => 'Mouse Wireless Logitech',
+            'category_id' => $this->kategori->id,
+            'location_id' => $this->lokasi->id,
+            'tanggal'     => now()->toDateString(),
+            'deskripsi'   => 'Tertinggal di lab komputer lantai 3.',
+            'no_wa'       => '081277778888',
+        ]);
+
+        $response->assertRedirect(route('my.items'));
+        $this->assertEquals('081277778888', $this->mahasiswa->fresh()->no_wa);
+
+        Notification::assertSentTo(
+            $this->admin,
+            NewItemPendingModerationNotification::class,
+            fn (NewItemPendingModerationNotification $n) => $n->item->judul === 'Mouse Wireless Logitech' && $n->isResubmission === false
+        );
+    }
+
+    public function test_user_tanpa_no_wa_wajib_mengisi_no_wa_saat_melapor(): void
+    {
+        $this->mahasiswa->update(['no_wa' => null]);
+        $this->actingAs($this->mahasiswa);
+
+        $response = $this->post('/lapor', [
+            'tipe'        => 'hilang',
+            'judul'       => 'Payung Lipat Hitam',
+            'category_id' => $this->kategori->id,
+            'location_id' => $this->lokasi->id,
+            'tanggal'     => now()->toDateString(),
+            'deskripsi'   => 'Payung tertinggal di teras masjid.',
+        ]);
+
+        $response->assertSessionHasErrors('no_wa');
     }
 }

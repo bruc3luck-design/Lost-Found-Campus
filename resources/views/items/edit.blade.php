@@ -146,23 +146,43 @@
                     </div>
                 </div>
 
-                <!-- Tanggal Kejadian -->
-                <div>
-                    <label for="tanggal" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
-                        Tanggal Kejadian <span class="text-rose-500">*</span>
-                    </label>
-                    <input
-                        type="date"
-                        name="tanggal"
-                        id="tanggal"
-                        value="{{ old('tanggal', $item->tanggal->format('Y-m-d')) }}"
-                        max="{{ date('Y-m-d') }}"
-                        required
-                        class="w-full sm:w-1/2 px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-uin-500 focus:border-transparent transition-all shadow-sm @error('tanggal') border-rose-400 ring-rose-200 @enderror"
-                    >
-                    @error('tanggal')
-                        <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                <!-- Tanggal Kejadian & Nomor WhatsApp Aktif -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="tanggal" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
+                            Tanggal Kejadian <span class="text-rose-500">*</span>
+                        </label>
+                        <input
+                            type="date"
+                            name="tanggal"
+                            id="tanggal"
+                            value="{{ old('tanggal', $item->tanggal->format('Y-m-d')) }}"
+                            max="{{ date('Y-m-d') }}"
+                            required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-uin-500 focus:border-transparent transition-all shadow-sm @error('tanggal') border-rose-400 ring-rose-200 @enderror"
+                        >
+                        @error('tanggal')
+                            <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="no_wa" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
+                            Nomor WhatsApp Aktif <span class="text-rose-500">*</span>
+                        </label>
+                        <input
+                            type="tel"
+                            name="no_wa"
+                            id="no_wa"
+                            value="{{ old('no_wa', auth()->user()->no_wa) }}"
+                            required
+                            placeholder="Contoh: 081234567890"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-uin-500 focus:border-transparent transition-all shadow-sm @error('no_wa') border-rose-400 ring-rose-200 @enderror"
+                        >
+                        @error('no_wa')
+                            <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
 
                 <!-- Titik Pengambilan (Untuk Tipe Temuan) -->

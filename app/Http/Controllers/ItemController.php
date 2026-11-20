@@ -7,9 +7,12 @@ use App\Http\Requests\UpdateItemRequest;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Location;
+use App\Models\User;
+use App\Notifications\NewItemPendingModerationNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -29,6 +32,7 @@ class ItemController extends Controller
         $items = Item::query()
             ->tampil()
             ->tipe($tipeAktif)
+            ->statusBarang($request->input('status'))
             ->cari($request->input('q'))
             ->kategori($request->filled('kategori') ? (int) $request->input('kategori') : null)
             ->lokasi($request->filled('lokasi') ? (int) $request->input('lokasi') : null)
@@ -89,6 +93,11 @@ class ItemController extends Controller
     {
         $validated = $request->validated();
 
+        // Simpan / perbarui nomor WhatsApp pengguna jika diisi
+        if (filled($validated['no_wa'] ?? null)) {
+            auth()->user()->update(['no_wa' => trim($validated['no_wa'])]);
+        }
+
         // Upload foto jika disertakan
         $fotoPath = null;
         if ($request->hasFile('foto')) {
@@ -116,6 +125,12 @@ class ItemController extends Controller
             'status_moderasi' => 'menunggu',
             'disembunyikan'   => false,
         ]);
+
+        // Kirim notifikasi ke seluruh akun Admin bahwa ada laporan baru menunggu moderasi
+        $admins = User::where('is_admin', true)->where('id', '!=', auth()->id())->get();
+        if ($admins->isNotEmpty()) {
+            Notification::send($admins, new NewItemPendingModerationNotification($item, false));
+        }
 
         $pesanTipe = $item->tipe === 'hilang' ? 'kehilangan' : 'penemuan';
 
@@ -173,6 +188,12 @@ class ItemController extends Controller
         }
 
         $validated = $request->validated();
+
+        // Simpan / perbarui nomor WhatsApp pengguna jika diisi
+        if (filled($validated['no_wa'] ?? null)) {
+            auth()->user()->update(['no_wa' => trim($validated['no_wa'])]);
+        }
+
         $fotoPath  = $item->foto;
 
         // Opsi hapus foto lama
@@ -210,7 +231,8 @@ class ItemController extends Controller
         ];
 
         // Jika diedit oleh non-admin atau sebelumnya ditolak, kembalikan ke antrean moderasi admin
-        if (! auth()->user()->isAdmin() || $item->isRejected()) {
+        $perluModerasiUlang = ! auth()->user()->isAdmin() || $item->isRejected();
+        if ($perluModerasiUlang) {
             $updateData['status_moderasi']  = 'menunggu';
             $updateData['catatan_moderasi'] = null;
             $updateData['moderated_at']     = null;
@@ -218,6 +240,13 @@ class ItemController extends Controller
         }
 
         $item->update($updateData);
+
+        if ($perluModerasiUlang) {
+            $admins = User::where('is_admin', true)->where('id', '!=', auth()->id())->get();
+            if ($admins->isNotEmpty()) {
+                Notification::send($admins, new NewItemPendingModerationNotification($item, true));
+            }
+        }
 
         return redirect()
             ->route('my.items')

@@ -129,13 +129,32 @@
                     </div>
                 </div>
 
+                <!-- Nomor WhatsApp Aktif untuk Koordinasi Serah Terima -->
+                <div>
+                    <label for="no_wa" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
+                        Nomor WhatsApp Aktif <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                        type="tel"
+                        name="no_wa"
+                        id="no_wa"
+                        value="{{ old('no_wa', auth()->user()->no_wa) }}"
+                        required
+                        placeholder="Contoh: 081234567890"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-uin-500 focus:border-transparent transition-all shadow-sm @error('no_wa') border-rose-400 ring-rose-200 @enderror"
+                    >
+                    @error('no_wa')
+                        <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <!-- Catatan Keamanan Privasi Kontak WhatsApp -->
                 <div class="p-3.5 rounded-xl bg-gold-100/50 border border-gold-500/30 text-xs text-ink flex items-start space-x-2.5">
                     <svg class="w-5 h-5 text-gold-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <div class="leading-relaxed">
-                        <strong>Privasi Terjaga:</strong> Nomor WhatsApp Anda (<strong>{{ auth()->user()->no_wa ?? 'Tercatat di Portal' }}</strong>) hanya akan terlihat oleh pemilik laporan setelah laporan ini dikonfirmasi/disetujui untuk koordinasi serah terima barang.
+                        <strong>Privasi Terjaga:</strong> Nomor WhatsApp Anda hanya akan terlihat oleh pemilik laporan setelah klaim ini dikonfirmasi/disetujui untuk koordinasi serah terima barang.
                     </div>
                 </div>
 

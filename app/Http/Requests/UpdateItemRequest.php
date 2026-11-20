@@ -23,6 +23,13 @@ class UpdateItemRequest extends FormRequest
             'deskripsi'       => ['required', 'string', 'max:2000'],
             'foto'            => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
             'hapus_foto'      => ['nullable', 'boolean'],
+            'no_wa'           => [
+                Rule::requiredIf(fn () => blank($this->user()?->no_wa)),
+                'nullable',
+                'string',
+                'max:25',
+                'regex:/^[0-9+\-\s()]{8,25}$/',
+            ],
             'pickup_point_id' => [
                 Rule::requiredIf($this->input('tipe') === 'temuan'),
                 'nullable',
@@ -54,6 +61,8 @@ class UpdateItemRequest extends FormRequest
             'foto.max'                 => 'Ukuran foto maksimal 2 MB.',
             'pickup_point_id.required' => 'Titik pengambilan wajib dipilih untuk laporan barang temuan.',
             'pickup_point_id.exists'   => 'Titik pengambilan yang dipilih tidak valid atau bukan titik serah resmi.',
+            'no_wa.required'           => 'Nomor WhatsApp aktif wajib diisi untuk koordinasi pengembalian barang.',
+            'no_wa.regex'              => 'Format nomor WhatsApp tidak valid (gunakan angka, minimal 8 digit).',
         ];
     }
 }

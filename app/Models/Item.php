@@ -126,6 +126,26 @@ class Item extends Model
     }
 
     /**
+     * Filter berdasarkan status barang di beranda (terbuka / diklaim / dikembalikan).
+     */
+    public function scopeStatusBarang(Builder $query, ?string $statusFilter): Builder
+    {
+        if (blank($statusFilter)) {
+            return $query;
+        }
+
+        if ($statusFilter === 'terbuka') {
+            return $query->whereIn('status', ['hilang', 'ditemukan']);
+        }
+
+        if (in_array($statusFilter, ['hilang', 'ditemukan', 'diklaim', 'dikembalikan'], true)) {
+            return $query->where('status', $statusFilter);
+        }
+
+        return $query;
+    }
+
+    /**
      * Pencarian kata kunci pada judul dan deskripsi.
      */
     public function scopeCari(Builder $query, ?string $keyword): Builder
