@@ -3,25 +3,45 @@
 namespace App\Notifications;
 
 use App\Models\Item;
+use App\Notifications\Concerns\DeliversToDatabaseAndMail;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ItemApprovedNotification extends Notification
 {
-    use Queueable;
+    use Queueable, DeliversToDatabaseAndMail;
 
     public function __construct(public Item $item)
     {
     }
 
     /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
+     * Representasi email notifikasi.
      */
-    public function via(object $notifiable): array
+    public function toMail(object $notifiable): MailMessage
     {
-        return ['database'];
+        $tipeLabel = $this->item->tipe === 'hilang' ? 'kehilangan' : 'penemuan';
+        $actionUrl = route('items.show', $this->item);
+
+        return (new MailMessage)
+            ->subject("[Lost & Found UIN SSC] Laporan Anda Disetujui: {$this->item->judul}")
+            ->view('emails.notification', [
+                'tone'          => 'success',
+                'badgeText'     => 'Laporan Terverifikasi',
+                'heading'       => 'Laporan Anda Telah Disetujui & Tayang!',
+                'recipientName' => $notifiable->name ?? 'Civitas Akademika',
+                'bodyMessage'   => "Laporan {$tipeLabel} barang \"{$this->item->judul}\" telah diverifikasi oleh admin PUSTIKOM dan kini sudah tayang di portal publik Lost & Found Campus.",
+                'details'       => [
+                    'Judul Laporan' => $this->item->judul,
+                    'Tipe Laporan'  => ucfirst($tipeLabel),
+                    'Kategori'      => $this->item->category?->nama,
+                    'Lokasi'        => $this->item->location?->nama,
+                    'Titik Ambil'   => $this->item->pickupPoint?->nama,
+                ],
+                'actionUrl'     => $actionUrl,
+                'actionText'    => 'Lihat Laporan di Portal',
+            ]);
     }
 
     /**

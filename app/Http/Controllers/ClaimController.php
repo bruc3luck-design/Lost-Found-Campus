@@ -85,9 +85,16 @@ class ClaimController extends Controller
 
         $validated = $request->validated();
 
-        // Simpan / perbarui nomor WhatsApp penklaim jika diisi
+        // Simpan / perbarui nomor WhatsApp dan email notifikasi penklaim jika diisi
+        $profileUpdates = [];
         if (filled($validated['no_wa'] ?? null)) {
-            auth()->user()->update(['no_wa' => trim($validated['no_wa'])]);
+            $profileUpdates['no_wa'] = trim($validated['no_wa']);
+        }
+        if (filled($validated['email'] ?? null)) {
+            $profileUpdates['email'] = trim($validated['email']);
+        }
+        if (! empty($profileUpdates)) {
+            auth()->user()->update($profileUpdates);
         }
 
         // Upload bukti foto jika disertakan

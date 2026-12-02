@@ -93,9 +93,16 @@ class ItemController extends Controller
     {
         $validated = $request->validated();
 
-        // Simpan / perbarui nomor WhatsApp pengguna jika diisi
+        // Simpan / perbarui nomor WhatsApp dan email notifikasi pengguna jika diisi
+        $profileUpdates = [];
         if (filled($validated['no_wa'] ?? null)) {
-            auth()->user()->update(['no_wa' => trim($validated['no_wa'])]);
+            $profileUpdates['no_wa'] = trim($validated['no_wa']);
+        }
+        if (filled($validated['email'] ?? null)) {
+            $profileUpdates['email'] = trim($validated['email']);
+        }
+        if (! empty($profileUpdates)) {
+            auth()->user()->update($profileUpdates);
         }
 
         // Upload foto jika disertakan
@@ -189,9 +196,16 @@ class ItemController extends Controller
 
         $validated = $request->validated();
 
-        // Simpan / perbarui nomor WhatsApp pengguna jika diisi
+        // Simpan / perbarui nomor WhatsApp dan email notifikasi pengguna jika diisi
+        $profileUpdates = [];
         if (filled($validated['no_wa'] ?? null)) {
-            auth()->user()->update(['no_wa' => trim($validated['no_wa'])]);
+            $profileUpdates['no_wa'] = trim($validated['no_wa']);
+        }
+        if (filled($validated['email'] ?? null)) {
+            $profileUpdates['email'] = trim($validated['email']);
+        }
+        if (! empty($profileUpdates)) {
+            auth()->user()->update($profileUpdates);
         }
 
         $fotoPath  = $item->foto;

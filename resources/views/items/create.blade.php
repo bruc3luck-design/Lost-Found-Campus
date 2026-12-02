@@ -184,6 +184,25 @@
                     </div>
                 </div>
 
+                <!-- Alamat Email Notifikasi (Opsional) -->
+                <div>
+                    <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
+                        Email Notifikasi <span class="text-gray-400 font-normal normal-case">(Opsional, untuk pemberitahuan langsung ke email)</span>
+                    </label>
+                    <input
+                        type="email"
+                        name="email"
+                        id="email"
+                        value="{{ old('email', auth()->user()->email) }}"
+                        placeholder="Contoh: nama.anda@gmail.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-uin-500 focus:border-transparent transition-all shadow-sm @error('email') border-rose-400 ring-rose-200 @enderror"
+                    >
+                    <p class="text-[11px] text-gray-500 mt-1">Digunakan untuk mengirim notifikasi saat laporan diverifikasi admin atau ada klaim masuk.</p>
+                    @error('email')
+                        <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <!-- Titik Pengambilan (Hanya Muncul Jika Tipe = Temuan via Alpine.js) -->
                 <div x-show="tipe === 'temuan'"
                      x-transition:enter="transition ease-out duration-200"

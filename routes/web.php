@@ -41,9 +41,11 @@ Route::middleware('auth')->group(function () {
     // Halaman Riwayat Saya (Tab Laporan Saya & Klaim Saya)
     Route::get('/riwayat', [HistoryController::class, 'index'])->name('my.history');
 
-    // Menu Notifikasi
+    // Menu Notifikasi & Pengaturan Notifikasi Email
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllRead');
+    Route::post('/notifikasi/pengaturan-email', [NotificationController::class, 'updateEmailSettings'])->name('notifications.emailSettings.update');
+    Route::post('/notifikasi/test-email', [NotificationController::class, 'sendTestEmail'])->middleware('throttle:3,1')->name('notifications.emailSettings.test');
     Route::get('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 });
 

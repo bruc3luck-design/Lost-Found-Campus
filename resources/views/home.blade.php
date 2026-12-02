@@ -1,4 +1,4 @@
-﻿<x-app-layout>
+<x-app-layout>
     <div class="space-y-4 sm:space-y-6">
         <!-- Hero Banner Identitas Kampus (Mobile Compact & Modern) -->
         <div class="bg-gradient-to-br from-uin-700 via-uin-500 to-uin-700 text-white rounded-2xl p-4 sm:p-7 shadow-sm relative overflow-hidden border border-gold-500/30">

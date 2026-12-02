@@ -42,6 +42,7 @@ class BridgeAuthenticatorTest extends TestCase
                     'nim'                => '2281050030',
                     'nama'               => 'LANGIT KALA FAJAR',
                     'no_hp'              => '081234567890',
+                    'email'              => 'langit@uinssc.ac.id',
                     'fakultas_nama'      => 'ILMU TARBIYAH DAN KEGURUAN',
                     'program_studi_nama' => 'TADRIS MATEMATIKA',
                 ],
@@ -57,6 +58,7 @@ class BridgeAuthenticatorTest extends TestCase
         $this->assertEquals('ILMU TARBIYAH DAN KEGURUAN', $result['fakultas']);
         $this->assertEquals('TADRIS MATEMATIKA', $result['prodi']);
         $this->assertEquals('081234567890', $result['no_hp']);
+        $this->assertEquals('langit@uinssc.ac.id', $result['email']);
     }
 
     public function test_login_dosen_berhasil_dan_mengambil_profil_dosen(): void
@@ -81,6 +83,7 @@ class BridgeAuthenticatorTest extends TestCase
                     'nip'           => '198810112011012019',
                     'nama'          => 'BINTANG HADAR, S.T., M.Kom.',
                     'no_hp'         => '081299887766',
+                    'email_kampus'  => 'bintanghadar@uinssc.ac.id',
                     'fakultas'      => 'ILMU TARBIYAH DAN KEGURUAN',
                     'program_studi' => 'S1 - INFORMATIKA',
                 ],
@@ -96,6 +99,43 @@ class BridgeAuthenticatorTest extends TestCase
         $this->assertEquals('ILMU TARBIYAH DAN KEGURUAN', $result['fakultas']);
         $this->assertEquals('S1 - INFORMATIKA', $result['prodi']);
         $this->assertEquals('081299887766', $result['no_hp']);
+        $this->assertEquals('bintanghadar@uinssc.ac.id', $result['email']);
+    }
+
+    public function test_email_fallback_ke_email_kampus_jika_email_berisi_strip(): void
+    {
+        Http::fake([
+            'https://bridge.uinssc.ac.id/api/v2/portal/login' => Http::response([
+                'status'  => true,
+                'message' => 'Data Found',
+                'count'   => 1,
+                'data'    => [
+                    'username' => '2281050099',
+                    'nama'     => 'MAHASISWA UJI',
+                    'role'     => 'mahasiswa',
+                    'token'    => 'token_uji',
+                ],
+            ], 200),
+            'https://bridge.uinssc.ac.id/api/v2/profil' => Http::response([
+                'status'  => true,
+                'message' => 'Data Found',
+                'count'   => 1,
+                'data'    => [
+                    'nim'                => '2281050099',
+                    'nama'               => 'MAHASISWA UJI',
+                    'no_hp'              => '081234567890',
+                    'email'              => '-',
+                    'email_kampus'       => '2281050099@uinssc.ac.id',
+                    'fakultas_nama'      => 'ILMU TARBIYAH DAN KEGURUAN',
+                    'program_studi_nama' => 'INFORMATIKA',
+                ],
+            ], 200),
+        ]);
+
+        $result = $this->authenticator->attempt('2281050099', '123');
+
+        $this->assertNotNull($result);
+        $this->assertEquals('2281050099@uinssc.ac.id', $result['email']);
     }
 
     public function test_login_gagal_jika_kredensial_salah_atau_404(): void

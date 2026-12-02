@@ -3,25 +3,47 @@
 namespace App\Notifications;
 
 use App\Models\Claim;
+use App\Notifications\Concerns\DeliversToDatabaseAndMail;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ClaimApprovedNotification extends Notification
 {
-    use Queueable;
+    use Queueable, DeliversToDatabaseAndMail;
 
     public function __construct(public Claim $claim)
     {
     }
 
     /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
+     * Representasi email notifikasi.
      */
-    public function via(object $notifiable): array
+    public function toMail(object $notifiable): MailMessage
     {
-        return ['database'];
+        $item = $this->claim->item;
+        $tipeLabel = $item->tipe === 'hilang' ? 'Barang Hilang' : 'Barang Temuan';
+        $actionUrl = route('my.history', ['tab' => 'klaim']);
+
+        return (new MailMessage)
+            ->subject("[Lost & Found UIN SSC] Klaim Anda Disetujui: {$item->judul}")
+            ->view('emails.notification', [
+                'tone'          => 'success',
+                'badgeText'     => 'Klaim Disetujui',
+                'heading'       => 'Klaim Anda Telah Disetujui!',
+                'recipientName' => $notifiable->name ?? 'Civitas Akademika',
+                'bodyMessage'   => "Selamat! Pengajuan klaim Anda untuk barang \"{$item->judul}\" telah disetujui. Kontak WhatsApp pelapor kini dapat Anda lihat di halaman riwayat untuk koordinasi serah terima barang.",
+                'details'       => [
+                    'Nama Barang'   => $item->judul,
+                    'Tipe Laporan'  => $tipeLabel,
+                    'Lokasi'        => $item->location?->nama,
+                    'Titik Ambil'   => $item->pickupPoint?->nama,
+                    'Pelapor'       => $item->user?->name,
+                ],
+                'note'          => $this->claim->catatan,
+                'actionUrl'     => $actionUrl,
+                'actionText'    => 'Lihat Detail & Kontak Pelapor',
+            ]);
     }
 
     /**

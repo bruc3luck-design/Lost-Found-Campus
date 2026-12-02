@@ -9,8 +9,12 @@ use App\Models\Location;
 use App\Models\User;
 use App\Notifications\ClaimApprovedNotification;
 use App\Notifications\ClaimRejectedNotification;
+use App\Notifications\ItemApprovedNotification;
+use App\Notifications\ItemRejectedNotification;
 use App\Notifications\NewClaimReceivedNotification;
+use App\Notifications\NewItemPendingModerationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -151,5 +155,114 @@ class NotificationTest extends TestCase
 
         $response->assertRedirect(route('claims.incoming', $this->item->id));
         $this->assertEquals(0, $this->owner->fresh()->unreadNotifications()->count());
+    }
+
+    public function test_notifications_deliver_via_database_and_mail_when_user_has_email_enabled(): void
+    {
+        $this->owner->update([
+            'email'                       => 'pelapor@gmail.com',
+            'email_notifications_enabled' => true,
+        ]);
+
+        $claim = Claim::create([
+            'item_id'    => $this->item->id,
+            'claimer_id' => $this->claimer->id,
+            'bukti'      => 'Nomor seri dan stiker laptop cocok dengan milik saya.',
+            'status'     => 'menunggu',
+        ]);
+
+        $notifications = [
+            new ItemApprovedNotification($this->item),
+            new ItemRejectedNotification($this->item, 'Deskripsi kurang lengkap.'),
+            new NewClaimReceivedNotification($claim),
+            new ClaimApprovedNotification($claim),
+            new ClaimRejectedNotification($claim, 'Ciri fisik belum cocok.'),
+            new NewItemPendingModerationNotification($this->item, false),
+        ];
+
+        foreach ($notifications as $notification) {
+            $this->assertEquals(['database', 'mail'], $notification->via($this->owner));
+
+            $mailMessage = $notification->toMail($this->owner);
+            $this->assertNotEmpty($mailMessage->subject);
+            $this->assertEquals('emails.notification', $mailMessage->view);
+
+            $renderedHtml = view($mailMessage->view, $mailMessage->viewData)->render();
+            $this->assertStringContainsString($this->item->judul, $renderedHtml);
+        }
+    }
+
+    public function test_notifications_only_use_database_when_email_missing_or_disabled(): void
+    {
+        $notification = new ItemApprovedNotification($this->item);
+
+        // Email kosong
+        $this->owner->update([
+            'email'                       => null,
+            'email_notifications_enabled' => true,
+        ]);
+        $this->assertEquals(['database'], $notification->via($this->owner->fresh()));
+
+        // Email ada tapi dinonaktifkan oleh user
+        $this->owner->update([
+            'email'                       => 'pelapor@gmail.com',
+            'email_notifications_enabled' => false,
+        ]);
+        $this->assertEquals(['database'], $notification->via($this->owner->fresh()));
+    }
+
+    public function test_user_can_update_email_notification_settings(): void
+    {
+        $response = $this->actingAs($this->owner)->post(route('notifications.emailSettings.update'), [
+            'email'                       => 'mahasiswa.uinssc@gmail.com',
+            'email_notifications_enabled' => '1',
+        ]);
+
+        $response->assertRedirect(route('notifications.index'));
+        $response->assertSessionHas('success');
+
+        $freshOwner = $this->owner->fresh();
+        $this->assertEquals('mahasiswa.uinssc@gmail.com', $freshOwner->email);
+        $this->assertTrue($freshOwner->email_notifications_enabled);
+        $this->assertTrue($freshOwner->wantsEmailNotifications());
+    }
+
+    public function test_user_can_send_test_email_when_email_is_configured(): void
+    {
+        $this->owner->update([
+            'email'                       => 'uji.coba@gmail.com',
+            'email_notifications_enabled' => true,
+        ]);
+
+        // Gunakan array mailer di lingkungan testing dan pastikan terkirim tanpa error
+        $response = $this->actingAs($this->owner)->post(route('notifications.emailSettings.test'));
+
+        $response->assertRedirect(route('notifications.index'));
+        $response->assertSessionHas('success');
+    }
+
+    public function test_submitting_claim_dispatches_database_and_mail_channels_to_owner(): void
+    {
+        Notification::fake();
+
+        $this->owner->update([
+            'email'                       => 'pemilik.barang@gmail.com',
+            'email_notifications_enabled' => true,
+        ]);
+
+        $this->actingAs($this->claimer)->post(route('claims.store', $this->item), [
+            'bukti' => 'Saya menemukan laptop tersebut dan sudah saya titipkan di Pos Satpam.',
+            'email' => 'penklaim@gmail.com',
+        ]);
+
+        $this->assertEquals('penklaim@gmail.com', $this->claimer->fresh()->email);
+
+        Notification::assertSentTo(
+            $this->owner,
+            NewClaimReceivedNotification::class,
+            function ($notification, array $channels) {
+                return in_array('database', $channels, true) && in_array('mail', $channels, true);
+            }
+        );
     }
 }

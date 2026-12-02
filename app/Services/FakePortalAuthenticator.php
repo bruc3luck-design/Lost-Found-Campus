@@ -23,6 +23,7 @@ class FakePortalAuthenticator implements PortalAuthenticator
             'fakultas' => 'PUSAT TEKNOLOGI INFORMASI DAN KOMUNIKASI (PUSTIKOM)',
             'prodi'    => 'Pusat Layanan Terpadu',
             'no_hp'    => '081299887766',
+            'email'    => 'admin.lostfound@uinssc.ac.id',
             'is_admin' => true,
         ],
         '2281050030' => [
@@ -32,6 +33,7 @@ class FakePortalAuthenticator implements PortalAuthenticator
             'fakultas' => 'ILMU TARBIYAH DAN KEGURUAN',
             'prodi'    => 'TADRIS MATEMATIKA',
             'no_hp'    => '08123456789',
+            'email'    => '2281050030@uinssc.ac.id',
             'is_admin' => false,
         ],
         '2281050031' => [
@@ -41,6 +43,7 @@ class FakePortalAuthenticator implements PortalAuthenticator
             'fakultas' => 'SYARIAH',
             'prodi'    => 'HUKUM KELUARGA ISLAM',
             'no_hp'    => '08123450000',
+            'email'    => '2281050031@uinssc.ac.id',
             'is_admin' => false,
         ],
         '198810112011012019' => [
@@ -50,6 +53,7 @@ class FakePortalAuthenticator implements PortalAuthenticator
             'fakultas' => 'ILMU TARBIYAH DAN KEGURUAN',
             'prodi'    => 'S1 - INFORMATIKA',
             'no_hp'    => '081299887766',
+            'email'    => 'dosen.admin@uinssc.ac.id',
             'is_admin' => true,
         ],
     ];

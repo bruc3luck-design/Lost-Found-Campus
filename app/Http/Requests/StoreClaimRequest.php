@@ -24,6 +24,7 @@ class StoreClaimRequest extends FormRequest
                 'max:25',
                 'regex:/^[0-9+\-\s()]{8,25}$/',
             ],
+            'email'      => ['nullable', 'email:rfc', 'max:255'],
         ];
     }
 
@@ -38,6 +39,8 @@ class StoreClaimRequest extends FormRequest
             'bukti_foto.max'   => 'Ukuran foto bukti maksimal 2 MB.',
             'no_wa.required'   => 'Nomor WhatsApp aktif wajib diisi untuk koordinasi serah terima barang.',
             'no_wa.regex'      => 'Format nomor WhatsApp tidak valid (gunakan angka, minimal 8 digit).',
+            'email.email'      => 'Format alamat email notifikasi tidak valid.',
+            'email.max'        => 'Alamat email maksimal 255 karakter.',
         ];
     }
 }

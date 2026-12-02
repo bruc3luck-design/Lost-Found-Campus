@@ -29,6 +29,115 @@
     </x-slot>
 
     <div class="max-w-4xl mx-auto space-y-4">
+        <!-- Kartu Pengaturan Notifikasi Email -->
+        @php
+            $emailAktif = $user->wantsEmailNotifications();
+        @endphp
+        <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden"
+             x-data="{ openEmailForm: {{ ($errors->has('email') || blank($user->email)) ? 'true' : 'false' }} }">
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-gradient-to-r from-uin-50/60 via-white to-gold-100/30">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $emailAktif ? 'bg-uin-500 text-white shadow-xs' : 'bg-amber-50 text-gold-500 border border-gold-500/30' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-xs sm:text-sm font-bold text-ink">Notifikasi Langsung ke Email</h2>
+                            @if ($emailAktif)
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                    Aktif
+                                </span>
+                            @elseif (filled($user->email))
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600">
+                                    Nonaktif
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                    Email Belum Diatur
+                                </span>
+                            @endif
+                        </div>
+                        <p class="text-xs text-gray-600 mt-0.5 leading-relaxed">
+                            @if ($emailAktif)
+                                Salinan notifikasi laporan &amp; klaim otomatis dikirim ke <strong class="text-ink">{{ $user->email }}</strong>.
+                            @elseif (filled($user->email))
+                                Email tersimpan (<strong class="text-ink">{{ $user->email }}</strong>), namun pengiriman email sedang dimatikan.
+                            @else
+                                Masukkan alamat email aktif Anda (Gmail/email kampus) agar setiap pembaruan laporan dan klaim langsung masuk ke inbox.
+                            @endif
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    @if (filled($user->email))
+                        <form method="POST" action="{{ route('notifications.emailSettings.test') }}">
+                            @csrf
+                            <button type="submit"
+                                    class="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-uin-700 bg-white hover:bg-uin-50 border border-uin-500/30 transition-colors shadow-xs">
+                                <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                                </svg>
+                                Tes Email
+                            </button>
+                        </form>
+                    @endif
+
+                    <button type="button"
+                            @click="openEmailForm = !openEmailForm"
+                            class="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-white bg-uin-500 hover:bg-uin-700 transition-colors shadow-xs">
+                        <span x-text="openEmailForm ? 'Tutup' : 'Atur Email'"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div x-show="openEmailForm" x-cloak class="p-4 sm:p-5 border-t border-gray-100 bg-white">
+                <form method="POST" action="{{ route('notifications.emailSettings.update') }}" class="space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                        <div class="sm:col-span-8">
+                            <label for="notif_email" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
+                                Alamat Email Penerima Notifikasi
+                            </label>
+                            <input
+                                type="email"
+                                name="email"
+                                id="notif_email"
+                                value="{{ old('email', $user->email) }}"
+                                placeholder="Contoh: nama.anda@gmail.com"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-uin-500 focus:border-transparent transition-all shadow-xs @error('email') border-rose-400 ring-rose-200 @enderror"
+                            >
+                            @error('email')
+                                <p class="text-rose-600 text-xs mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="sm:col-span-4">
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-uin-500 hover:bg-uin-700 active:scale-[0.99] transition-all shadow-xs">
+                                Simpan Pengaturan
+                            </button>
+                        </div>
+                    </div>
+
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <input
+                            type="checkbox"
+                            name="email_notifications_enabled"
+                            value="1"
+                            {{ old('email_notifications_enabled', $user->email_notifications_enabled ?? true) ? 'checked' : '' }}
+                            class="rounded border-gray-300 text-uin-500 focus:ring-uin-500"
+                        >
+                        <span class="text-xs text-gray-700 font-medium">
+                            Aktifkan pengiriman notifikasi ke email untuk persetujuan/penolakan laporan, klaim masuk, status klaim, dan moderasi.
+                        </span>
+                    </label>
+                </form>
+            </div>
+        </div>
+
         @if ($notifications->isEmpty())
             <!-- Empty State Notifikasi -->
             <div class="bg-white rounded-2xl border border-gray-200/80 p-8 sm:p-12 text-center shadow-sm max-w-md mx-auto my-6">

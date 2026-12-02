@@ -16,6 +16,8 @@ class User extends Authenticatable implements FilamentUser
     protected $fillable = [
         'username',
         'name',
+        'email',
+        'email_notifications_enabled',
         'role',
         'fakultas',
         'prodi',
@@ -30,8 +32,19 @@ class User extends Authenticatable implements FilamentUser
     protected function casts(): array
     {
         return [
-            'is_admin' => 'boolean',
+            'is_admin'                    => 'boolean',
+            'email_notifications_enabled' => 'boolean',
         ];
+    }
+
+    /**
+     * Cek apakah pengguna dapat dan bersedia menerima notifikasi via email.
+     */
+    public function wantsEmailNotifications(): bool
+    {
+        return filled($this->email)
+            && filter_var($this->email, FILTER_VALIDATE_EMAIL) !== false
+            && (bool) ($this->email_notifications_enabled ?? true);
     }
 
     /**

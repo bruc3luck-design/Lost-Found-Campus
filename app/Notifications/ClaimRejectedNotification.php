@@ -3,25 +3,45 @@
 namespace App\Notifications;
 
 use App\Models\Claim;
+use App\Notifications\Concerns\DeliversToDatabaseAndMail;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ClaimRejectedNotification extends Notification
 {
-    use Queueable;
+    use Queueable, DeliversToDatabaseAndMail;
 
     public function __construct(public Claim $claim, public ?string $reason = null)
     {
     }
 
     /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
+     * Representasi email notifikasi.
      */
-    public function via(object $notifiable): array
+    public function toMail(object $notifiable): MailMessage
     {
-        return ['database'];
+        $item = $this->claim->item;
+        $tipeLabel = $item->tipe === 'hilang' ? 'Barang Hilang' : 'Barang Temuan';
+        $actionUrl = route('my.history', ['tab' => 'klaim']);
+
+        return (new MailMessage)
+            ->subject("[Lost & Found UIN SSC] Pembaruan Status Klaim: {$item->judul}")
+            ->view('emails.notification', [
+                'tone'          => 'danger',
+                'badgeText'     => 'Klaim Ditolak',
+                'heading'       => 'Pengajuan Klaim Belum Disetujui',
+                'recipientName' => $notifiable->name ?? 'Civitas Akademika',
+                'bodyMessage'   => "Mohon maaf, pengajuan klaim Anda untuk barang \"{$item->judul}\" belum dapat disetujui. Silakan periksa detail atau catatan verifikasi pada halaman riwayat klaim Anda.",
+                'details'       => [
+                    'Nama Barang'  => $item->judul,
+                    'Tipe Laporan' => $tipeLabel,
+                    'Lokasi'       => $item->location?->nama,
+                ],
+                'note'          => $this->reason ?: $this->claim->catatan,
+                'actionUrl'     => $actionUrl,
+                'actionText'    => 'Lihat Riwayat Klaim',
+            ]);
     }
 
     /**

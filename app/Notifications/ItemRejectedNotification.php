@@ -3,25 +3,45 @@
 namespace App\Notifications;
 
 use App\Models\Item;
+use App\Notifications\Concerns\DeliversToDatabaseAndMail;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ItemRejectedNotification extends Notification
 {
-    use Queueable;
+    use Queueable, DeliversToDatabaseAndMail;
 
     public function __construct(public Item $item, public ?string $alasan = null)
     {
     }
 
     /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
+     * Representasi email notifikasi.
      */
-    public function via(object $notifiable): array
+    public function toMail(object $notifiable): MailMessage
     {
-        return ['database'];
+        $tipeLabel = $this->item->tipe === 'hilang' ? 'kehilangan' : 'penemuan';
+        $actionUrl = route('my.items');
+
+        return (new MailMessage)
+            ->subject("[Lost & Found UIN SSC] Laporan Anda Ditolak: {$this->item->judul}")
+            ->view('emails.notification', [
+                'tone'          => 'danger',
+                'badgeText'     => 'Laporan Ditolak',
+                'heading'       => 'Laporan Anda Belum Dapat Diterbitkan',
+                'recipientName' => $notifiable->name ?? 'Civitas Akademika',
+                'bodyMessage'   => "Mohon maaf, laporan {$tipeLabel} barang \"{$this->item->judul}\" belum dapat diterbitkan oleh admin. Anda dapat meninjau alasan penolakan dan memperbarui laporan Anda melalui menu Riwayat Saya.",
+                'details'       => [
+                    'Judul Laporan' => $this->item->judul,
+                    'Tipe Laporan'  => ucfirst($tipeLabel),
+                    'Kategori'      => $this->item->category?->nama,
+                    'Lokasi'        => $this->item->location?->nama,
+                ],
+                'note'          => $this->alasan,
+                'actionUrl'     => $actionUrl,
+                'actionText'    => 'Periksa Laporan Saya',
+            ]);
     }
 
     /**

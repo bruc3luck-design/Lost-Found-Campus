@@ -74,6 +74,11 @@ class LoginController extends Controller
             $user->no_wa = $data['no_hp'];
         }
 
+        // Isi email dari portal HANYA jika email pengguna masih kosong
+        if (blank($user->email) && filled($data['email'] ?? null) && filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            $user->email = trim((string) $data['email']);
+        }
+
         $user->save();
 
         Auth::login($user, $request->boolean('remember'));

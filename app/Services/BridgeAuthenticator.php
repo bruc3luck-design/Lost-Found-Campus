@@ -76,6 +76,7 @@ class BridgeAuthenticator implements PortalAuthenticator
             $fakultas = null;
             $prodi    = null;
             $noHp     = null;
+            $email    = $userData['email'] ?? null;
             $nama     = (string) ($userData['nama'] ?? $username);
 
             // 2. Jika token autentikasi didapat, panggil Endpoint Profil v2 untuk data biodata lengkap
@@ -99,6 +100,22 @@ class BridgeAuthenticator implements PortalAuthenticator
 
                             // Nomor handphone / WhatsApp untuk koordinasi serah terima barang
                             $noHp = $profilData['no_hp'] ?? $profilData['no_telp'] ?? null;
+
+                            // Email dari profil portal: pilih kandidat pertama yang berformat email valid
+                            // (menghindari nilai kosong atau placeholder seperti "-" dari portal)
+                            $emailCandidates = [
+                                $profilData['email'] ?? null,
+                                $profilData['email_kampus'] ?? null,
+                                $profilData['email_pribadi'] ?? null,
+                                $email,
+                            ];
+
+                            foreach ($emailCandidates as $candidateEmail) {
+                                if (is_string($candidateEmail) && filter_var(trim($candidateEmail), FILTER_VALIDATE_EMAIL)) {
+                                    $email = trim($candidateEmail);
+                                    break;
+                                }
+                            }
 
                             // Fakultas & Prodi berdasarkan role
                             if ($role === 'dosen') {
@@ -127,6 +144,7 @@ class BridgeAuthenticator implements PortalAuthenticator
                 'fakultas' => $fakultas,
                 'prodi'    => $prodi,
                 'no_hp'    => $noHp,
+                'email'    => is_string($email) && filter_var(trim($email), FILTER_VALIDATE_EMAIL) ? trim($email) : null,
             ];
         } catch (Throwable $e) {
             Log::error('BridgeAuthenticator: Gagal terhubung ke Ecampuz Bridge API UIN SSC: ' . $e->getMessage(), [
