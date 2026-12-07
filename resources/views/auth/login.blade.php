@@ -28,6 +28,7 @@
             
             <!-- Deretan Logo Berjejer Horizontal -->
             <div class="flex items-center justify-start space-x-3 sm:space-x-4 mb-4 sm:mb-6 shrink-0">
+                <img src="{{ asset('images/logo-lostfound.png') }}" alt="Logo Lost &amp; Found Campus" class="h-11 sm:h-12 w-auto object-contain" title="Lost &amp; Found Campus">
                 <img src="{{ asset('images/uin/logo-uinssc.png') }}" alt="Logo UIN SSC" class="h-11 sm:h-12 w-auto object-contain" title="UIN Siber Syekh Nurjati Cirebon">
                 <img src="{{ asset('images/uin/badge-unggul.png') }}" alt="Akreditasi Unggul" class="h-9 sm:h-10 w-auto object-contain" title="Akreditasi Unggul">
                 <img src="{{ asset('images/uin/badge-blu.png') }}" alt="BLU Speed" class="h-7 sm:h-8 w-auto object-contain" title="BLU Speed">

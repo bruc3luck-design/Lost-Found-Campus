@@ -2,10 +2,10 @@
     <!-- Main Navbar Putih Bersih Bergaya Portal Resmi UIN SSC -->
     <div class="w-full max-w-7xl 2xl:max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12">
         <div class="flex justify-between h-20 items-center">
-            <!-- Sisi Kiri: Logo Utama & Deretan Badge Akreditasi Resmi -->
+            <!-- Sisi Kiri: Logo Utama Lost & Found & Deretan Logo Resmi UIN SSC -->
             <div class="flex items-center space-x-3 sm:space-x-5">
                 <a href="{{ route('home') }}" class="flex items-center space-x-2.5 sm:space-x-3 group">
-                    <img src="{{ asset('images/uin/logo-uinssc.png') }}" alt="Logo UIN SSC" class="h-12 sm:h-14 w-auto object-contain group-hover:scale-105 transition-transform">
+                    <img src="{{ asset('images/logo-lostfound.png') }}" alt="Logo Lost &amp; Found Campus" class="h-11 sm:h-12 w-auto object-contain group-hover:scale-105 transition-transform">
                     <div class="border-l border-gray-200 pl-2.5 sm:pl-3">
                         <div class="font-extrabold text-sm sm:text-base text-ink tracking-tight uppercase leading-none">
                             Lost &amp; Found
@@ -16,8 +16,9 @@
                     </div>
                 </a>
 
-                <!-- Deretan Badge Akreditasi (Identitas Resmi UIN SSC) -->
+                <!-- Deretan Logo & Badge Akreditasi (Identitas Resmi UIN SSC) -->
                 <div class="hidden lg:flex items-center space-x-3 pl-4 border-l border-gray-200">
+                    <img src="{{ asset('images/uin/logo-uinssc.png') }}" alt="Logo UIN SSC" class="h-11 w-auto object-contain" title="UIN Siber Syekh Nurjati Cirebon">
                     <img src="{{ asset('images/uin/badge-unggul.png') }}" alt="Akreditasi Unggul" class="h-10 w-auto object-contain" title="Terakreditasi Unggul">
                     <img src="{{ asset('images/uin/badge-blu.png') }}" alt="BLU Speed" class="h-8 w-auto object-contain" title="Badan Layanan Umum">
                     <img src="{{ asset('images/uin/badge-ciu.png') }}" alt="Cyber Islamic University" class="h-9 w-auto object-contain" title="Cyber Islamic University">
